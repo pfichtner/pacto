@@ -6,9 +6,9 @@ import static com.github.pfichtner.pacto.InvocationStub.invocation;
 import static com.github.pfichtner.pacto.Pacto.spec;
 import static com.github.pfichtner.pacto.PactoDslBuilder.appendInvocations;
 import static com.github.pfichtner.pacto.matchers.PactoMatchers.stringType;
+import static org.approvaltests.Approvals.NAMES;
 import static org.approvaltests.Approvals.settings;
 import static org.approvaltests.JsonApprovals.verifyAsJson;
-import static org.approvaltests.namer.NamerFactory.withParameters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
@@ -18,7 +18,6 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.approvaltests.namer.NamedEnvironment;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -47,9 +46,8 @@ class PactoDslBuilderTest {
 	void test2(Class<?> type, Object value, String expected) {
 		settings().allowMultipleVerifyCallsForThisClass();
 		settings().allowMultipleVerifyCallsForThisMethod();
-		try (NamedEnvironment env = withParameters(type, value)) {
-			verifyAsJson(toJson(callSut(invocation(value))));
-		}
+		var options = NAMES.withParameters(String.valueOf(type), String.valueOf(value));
+		verifyAsJson(toJson(callSut(invocation(value))), options);
 	}
 
 	@Test
